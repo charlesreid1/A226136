@@ -1,0 +1,342 @@
+\documentclass[11pt]{a226136}
+
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{csquotes}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage[backend=biber,style=authoryear,safeinputenc]{biblatex}
+\addbibresource{a226136.bib}
+
+\title{Proof of Barker's Conjecture for A226136}
+\author{Charles (Chaz) Reid}
+\date{October 11, 2026}
+
+\numberwithin{equation}{section}
+
+\usetikzlibrary{arrows.meta}
+\tikzset{
+  num/.style={draw=inkblue, fill=inkwall, line width=0.5pt, rounded corners=2pt, inner sep=2.5pt, font=\small},
+  move/.style={-{Latex[length=1.6mm]}, draw=inkblue, line width=0.6pt},
+  movelabel/.style={font=\scriptsize, fill=white, inner sep=1pt},
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\tree}{\mathcal{T}}
+\newcommand{\val}{\operatorname{val}}
+\newcommand{\bcf}[1]{\mathopen{[\![}#1\mathclose{]\!]}}
+\newcommand{\ty}[1]{\mathrm{#1}}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\itshape In memory of Colin Barker (passed away February 4, 2023), Associate Editor of the OEIS, who contributed to more than 16{,}000 of its entries.
+\end{center}
+
+\begin{abstract}
+In Kimberling's ordering of the rationals, each generation consists of the numbers $x + 1$ and $-1/x$, for $x$ in the previous generation, that have not occurred before.
+We prove Barker's conjecture that the positions $a(n)$ of the positive integers in this ordering (\oeis{A226136}) satisfy $a(n) = a(n-1) + a(n-3)$ for $n \ge 7$, together with the conjectured generating function and the generating function of the generation sizes (\oeis{A226275}).
+The key fact is that a rational $x > 1$ whose backward continued fraction is $\bcf{c_1, \ldots, c_m}$, with all $c_j \ge 2$, first appears in generation $c_1 + \cdots + c_m + m - 1$.
+\end{abstract}
+
+\section{Introduction}
+
+Kimberling lists the rational numbers in generations, starting from $1$ and applying the maps $x \mapsto x + 1$ and $x \mapsto -1/x$.
+We ask where in this list the positive integers appear.
+Precisely, let $g(1) = (1)$.
+For $n \ge 2$, if $g(n-1) = (x_1, \ldots, x_z)$, form the list
+\[
+  (x_1 + 1,\ -1/x_1,\ \ldots,\ x_z + 1,\ -1/x_z),
+\]
+omitting $-1/x_i$ when $x_i = 0$, and let $g(n)$ be this list with every entry deleted that occurs in $g(1), \ldots, g(n-1)$ or further left in the list \parencite[\oeis{A226136};][Example~4.2]{KimberlingMoses:2014}.
+Thus
+\begin{equation}\label{eq:firstgens}
+\begin{gathered}
+  g(1) = (1), \quad g(2) = (2, -1), \quad g(3) = \bigl(3, -\tfrac12, 0\bigr), \\
+  g(4) = \bigl(4, -\tfrac13, \tfrac12\bigr), \quad g(5) = \bigl(5, -\tfrac14, \tfrac23, \tfrac32, -2\bigr).
+\end{gathered}
+\end{equation}
+The concatenation $g(1)g(2)g(3)\cdots$ is the sequence of rationals with numerators \oeis{A226131} and denominators \oeis{A226130}.
+Let $s(n)$ be the length of $g(n)$, so that \oeis{A226275} is $(s(k+1))_{k \ge 0}$, and let $a(n)$ be the position of the integer $n$ in the concatenation, which is \oeis{A226136}:
+\begin{align*}
+  s(n) &: 1, 2, 3, 3, 5, 7, 10, 15, 22, 32, \ldots \\
+  a(n) &: 1, 2, 4, 7, 10, 15, 22, 32, 47, 69, \ldots
+\end{align*}
+
+\begin{theorem}\label{thm:main}
+\begin{enumerate}
+  \item[(a)] The positions $a(n)$ have the generating function
+    \begin{equation}\label{eq:mainF}
+      \sum_{n \ge 1} a(n)\, x^n = \frac{x(1+x)(1+x^2)^2}{1 - x - x^3} .
+    \end{equation}
+    The recurrence
+    \begin{equation}\label{eq:mainrec}
+      a(n) = a(n-1) + a(n-3)
+    \end{equation}
+    holds for all $n \ge 7$ and fails for $n = 4, 5, 6$, and $a(n)$ is the term of index $n$ of \oeis{A003410} for $n \ge 4$.
+  \item[(b)] The generation sizes $s(n)$ have the generating function
+    \begin{equation}\label{eq:mainsigma}
+      \sum_{n \ge 1} s(n)\, x^{n-1} = \frac{1 + x + x^2 - x^3 - x^5}{1 - x - x^3} .
+    \end{equation}
+    The recurrence
+    \begin{equation}\label{eq:mainsrec}
+      s(n) = s(n-1) + s(n-3)
+    \end{equation}
+    holds for $n = 5$ and all $n \ge 7$, and fails for $n = 4, 6$.
+\end{enumerate}
+\end{theorem}
+
+Colin Barker conjectured Equation~\eqref{eq:mainF}, and Equation~\eqref{eq:mainrec} for $n > 6$, in \oeis{A226136}.
+Equation~\eqref{eq:mainsigma} is stated in \oeis{A226275}, and Equation~\eqref{eq:mainsrec} for $n \ge 7$ by \textcite[Example~4.2, p.~141]{KimberlingMoses:2014}; neither source gives a proof.
+
+The difficulty is the deletion step.
+We show that the elements of each generation fall into four types, each producing a fixed number of new elements of each type in the next generation (Theorem~\ref{thm:levels}).
+That no element is ever produced twice rests on the uniqueness of backward continued fraction expansions (Lemma~\ref{lem:bcf}).
+Theorem~\ref{thm:main} then follows by a short generating-function computation in Section~\ref{sec:proof}.
+
+\section{The type tree}
+
+Write $T(x) = x + 1$ and $S(x) = -1/x$ for $x \ne 0$.
+A \emph{word} is a finite string over $\{T, S\}$; $\val(w)$ is the result of applying the letters of $w$, from left to right, to the number $1$, and $|w|$ is the length of $w$.
+For example, $\val(TTS) = -1/3$, since $1 \mapsto 2 \mapsto 3 \mapsto -1/3$.
+For $x \notin \{0, -1\}$,
+\begin{equation}\label{eq:hexagon}
+  x \overset{T}{\longmapsto} x + 1 \overset{S}{\longmapsto} -\frac{1}{x+1} \overset{T}{\longmapsto} \frac{x}{x+1} \overset{S}{\longmapsto} -\frac{x+1}{x} \overset{T}{\longmapsto} -\frac{1}{x},
+\end{equation}
+so the moves $TSTST$ reach $S(x)$; also $S(S(x)) = x$.
+These two relations suggest which moves produce new numbers.
+
+\begin{definition}\label{def:tree}
+The \emph{type tree} $\tree$ is the rooted tree of words in which every node has one of the types $\ty{A}, \ty{B}, \ty{C}, \ty{D}$, defined as follows.
+The root is the empty word, of type $\ty{A}$.
+A node $w$ of type $\ty{A}$ has the children $wT$ of type $\ty{A}$ and $wS$ of type $\ty{C}$; a node of type $\ty{C}$ has the child $wT$ of type $\ty{B}$; a node of type $\ty{B}$ has the children $wT$ of type $\ty{A}$ and $wS$ of type $\ty{D}$, except that the node $ST$ has no children; a node of type $\ty{D}$ has no children.
+The \emph{value} of a node $w$ is $\val(w)$ and its \emph{depth} is $|w|$.
+\end{definition}
+
+Figure~\ref{fig:tree} shows the first five levels of $\tree$.
+Read top to bottom, its columns are the generations in Equation~\eqref{eq:firstgens}; Theorem~\ref{thm:levels} shows that this persists.
+The exceptional node $ST$ has value $0$: the rule would give it the children $T(0) = 1$, which is the root, and the undefined $S(0)$.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[x=2.6cm, y=0.9cm]
+    \foreach \n in {1,...,5} { \node[font=\small] at (\n-1, 4.9) {$g(\n)$}; }
+    \node[num] (r)   at (0, 1.0) {$1$ \,{\scriptsize A}};
+    \node[num] (a2)  at (1, 2.6) {$2$ \,{\scriptsize A}};
+    \node[num] (c1)  at (1,-0.6) {$-1$ \,{\scriptsize C}};
+    \node[num] (a3)  at (2, 3.3) {$3$ \,{\scriptsize A}};
+    \node[num] (c2)  at (2, 1.2) {$-\tfrac12$ \,{\scriptsize C}};
+    \node[num] (b0)  at (2,-0.6) {$0$ \,{\scriptsize B}};
+    \node[num] (a4)  at (3, 3.8) {$4$ \,{\scriptsize A}};
+    \node[num] (c3)  at (3, 2.4) {$-\tfrac13$ \,{\scriptsize C}};
+    \node[num] (b2)  at (3, 0.9) {$\tfrac12$ \,{\scriptsize B}};
+    \node[num] (a5)  at (4, 4.1) {$5$ \,{\scriptsize A}};
+    \node[num] (c4)  at (4, 3.2) {$-\tfrac14$ \,{\scriptsize C}};
+    \node[num] (b23) at (4, 2.3) {$\tfrac23$ \,{\scriptsize B}};
+    \node[num] (a32) at (4, 1.3) {$\tfrac32$ \,{\scriptsize A}};
+    \node[num] (d2)  at (4, 0.3) {$-2$ \,{\scriptsize D}};
+    \foreach \p/\c/\m in {r/a2/T, r/c1/S, a2/a3/T, a2/c2/S, c1/b0/T, a3/a4/T, a3/c3/S, c2/b2/T, a4/a5/T, a4/c4/S, c3/b23/T, b2/a32/T, b2/d2/S} {
+      \draw[move] (\p) -- node[movelabel] {$\m$} (\c);
+    }
+  \end{tikzpicture}
+  \caption{The first five levels of $\tree$, with the value and type of each node and the move ($T$ or $S$) producing it.}
+  \label{fig:tree}
+\end{figure}
+
+An \emph{A-word} is either the empty word or a word $T^{r_0} S T^{r_1} S \cdots S T^{r_k}$ with $k \ge 0$, $r_0 \ge 1$ and $r_1, \ldots, r_k \ge 2$, where $T^r$ denotes $r$ consecutive letters $T$.
+For example, $T$, $TT$, $TSTT$ and $TTSTTSTT$ are A-words, while $STT$ ($r_0 = 0$) and $TST$ ($r_1 = 1$) are not.
+
+\begin{lemma}\label{lem:words}
+The nodes of $\tree$ are exactly the words $w$, $wS$, $wST$ with $w$ an A-word, and $wSTS$ with $w$ a non-empty A-word; their types are $\ty{A}, \ty{C}, \ty{B}, \ty{D}$ respectively.
+\end{lemma}
+
+\begin{proof}
+The letter $T$ takes the types $\ty{A} \to \ty{A}$, $\ty{C} \to \ty{B}$, $\ty{B} \to \ty{A}$.
+So a run of $r$ letters $T$ starting at type $\ty{C}$ ends at type $\ty{C}$, $\ty{B}$ or $\ty{A}$ according as $r = 0$, $r = 1$ or $r \ge 2$, and a run starting at type $\ty{A}$ stays at type $\ty{A}$.
+The letter $S$ can follow only a node of type $\ty{A}$, giving type $\ty{C}$, or of type $\ty{B}$, giving a leaf of type $\ty{D}$.
+Hence, ignoring the exception at $ST$, the words of $\tree$ are $T^{r_0} S T^{r_1} \cdots S T^{r_k}$ with $r_0 \ge 0$ and $r_1, \ldots, r_k \ge 2$, followed by nothing, $S$, $ST$ or $STS$, of types $\ty{A}, \ty{C}, \ty{B}, \ty{D}$.
+The exception removes exactly the words that extend $ST$: those with $r_0 = 0$ and $k \ge 1$, which begin with $STT$, and the word $STS$.
+\end{proof}
+
+\section{Backward continued fractions}
+
+The values of A-words are continued fractions with minus signs.
+For integers $c_1, \ldots, c_m$ put $\bcf{c_1} = c_1$ and
+\begin{equation}\label{eq:bcf}
+  \bcf{c_1, c_2, \ldots, c_m} = c_1 - \frac{1}{\bcf{c_2, \ldots, c_m}} ;
+\end{equation}
+for example $\bcf{2, 2, 3} = 2 - 1/(2 - 1/3) = 7/5$.
+
+\begin{lemma}\label{lem:bcf}
+\begin{enumerate}
+  \item[(a)] If $c_1, \ldots, c_m \ge 2$, then $\bcf{c_1, \ldots, c_m}$ is defined, equals $c_1$ if $m = 1$, and lies in the open interval $(c_1 - 1, c_1)$ if $m \ge 2$; in particular it exceeds $1$.
+  \item[(b)] Every rational $x > 1$ has exactly one expansion $x = \bcf{c_1, \ldots, c_m}$ with all $c_j \ge 2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) By induction on $m$: for $m \ge 2$, $y = \bcf{c_2, \ldots, c_m} > 1$, so $c_1 - 1/y \in (c_1 - 1, c_1) \subset (1, \infty)$.
+
+(b) Existence, by induction on the denominator $q$ of $x = p/q$ in lowest terms: if $q = 1$, take $m = 1$.
+Otherwise let $c_1 = \lceil x \rceil \ge 2$, the least integer that is at least $x$, and
+\[
+  y = \frac{1}{c_1 - x} = \frac{q}{c_1 q - p} .
+\]
+Then $y > 1$ and its denominator is at most $c_1 q - p < q$, so $y$ has an expansion, and Equation~\eqref{eq:bcf} gives one for $x$.
+Uniqueness, by induction on $m$: by (a), $x$ is an integer if and only if $m = 1$.
+If $m \ge 2$, then $x \in (c_1 - 1, c_1)$ forces $c_1 = \lceil x \rceil$, and then $\bcf{c_2, \ldots, c_m} = 1/(c_1 - x)$ is determined by $x$.
+\end{proof}
+
+Thus the expansion is computed by Euclid's algorithm with the ceiling $\lceil\cdot\rceil$ in place of the integer part $\lfloor\cdot\rfloor$.
+
+\begin{lemma}\label{lem:aword}
+For a non-empty A-word $w = T^{r_0} S T^{r_1} \cdots S T^{r_k}$,
+\begin{equation}\label{eq:aword}
+  \val(w) = \bcf{r_k, r_{k-1}, \ldots, r_1, r_0 + 1} .
+\end{equation}
+This is a bijection between non-empty A-words and finite sequences of integers $\ge 2$.
+\end{lemma}
+
+\begin{proof}
+We have $\val(T^{r_0}) = 1 + r_0$, and if $\val(w') = y > 1$ then $\val(w' S T^r) = r - 1/y$; so Equation~\eqref{eq:aword} follows by induction on $k$, with Lemma~\ref{lem:bcf}(a) guaranteeing $y > 1$.
+All terms in Equation~\eqref{eq:aword} are at least $2$, since $r_i \ge 2$ for $i \ge 1$ and $r_0 \ge 1$.
+Conversely, $(c_1, \ldots, c_m)$ comes from the unique A-word with $k = m - 1$, $r_0 = c_m - 1$ and $r_i = c_{m-i}$ for $1 \le i \le k$.
+\end{proof}
+
+For example, $7/5 = \bcf{2, 2, 3}$ is the value of $TTSTTSTT$, along the path
+\[
+  1,\ 2,\ 3,\ -\tfrac13,\ \tfrac23,\ \tfrac53,\ -\tfrac35,\ \tfrac25,\ \tfrac75 .
+\]
+
+\section{The generations are the levels of the tree}
+
+Two facts make the levels of $\tree$ the generations: the tree never repeats a value (Lemma~\ref{lem:distinct}), and every move it leaves out leads to a value it already has (Lemma~\ref{lem:old}).
+
+\begin{lemma}\label{lem:distinct}
+Distinct nodes of $\tree$ have distinct values.
+\end{lemma}
+
+\begin{proof}
+Let $w$ be an A-word and $x = \val(w)$.
+By Lemmas~\ref{lem:bcf}(a) and~\ref{lem:aword}, $x \ge 1$, with equality only for the empty word.
+The nodes $w$, $wS$, $wST$ and (for $w$ non-empty) $wSTS$ have the values
+\begin{equation}\label{eq:ranges}
+  x \in [1, \infty), \qquad -\frac1x \in [-1, 0), \qquad 1 - \frac1x \in [0, 1), \qquad \frac{x}{1 - x} \in (-\infty, -1).
+\end{equation}
+These ranges are disjoint, and each of the four maps in Equation~\eqref{eq:ranges} is injective, so the value of a node determines its type and $x$.
+By Lemmas~\ref{lem:bcf}(b) and~\ref{lem:aword}, $x$ determines $w$, and by Lemma~\ref{lem:words} the type and $w$ determine the node.
+\end{proof}
+
+\begin{lemma}\label{lem:old}
+Let $u$ be a node of $\tree$.
+If $y = T(\val u)$ or $y = S(\val u)$ is not the value of a child of $u$, then $y$ is the value of a node of depth at most $|u|$.
+\end{lemma}
+
+\begin{proof}
+There are three cases.
+If $u$ has type $\ty{C}$ or $\ty{D}$, then $u = u'S$ and $S(\val u) = \val u'$, with $|u'| = |u| - 1$.
+If $u = ST$, then $\val u = 0$, $S(0)$ is undefined and $T(0) = 1$ is the value of the root.
+If $u$ has type $\ty{D}$, then $u = wSTS$ with $w = w'T$ a non-empty A-word, and $w'$ has type $\ty{A}$ or $\ty{B}$.
+Let $v = \val w' = \val(w) - 1 > 0$.
+By Equation~\eqref{eq:hexagon}, $\val u = -(v+1)/v$ and $T(\val u) = -1/v = \val(w'S)$.
+Since $w'$ has the child $w$, it is not $ST$, so $w'S$ is a node (of type $\ty{C}$ or $\ty{D}$), of depth $|w| = |u| - 3$.
+\end{proof}
+
+\begin{theorem}\label{thm:levels}
+For every $n \ge 1$, $g(n)$ consists of the values of the nodes of $\tree$ at depth $n - 1$, each occurring once, in the top-to-bottom (lexicographical, with $T < S$) order of the tree, and each element of $g(n)$ arises in the construction of $g(n)$ from the value of its parent node by the corresponding move.
+\end{theorem}
+
+\begin{proof}
+Induction on $n$, the case $n = 1$ being clear.
+Let $n \ge 2$.
+Each entry of the list forming $g(n)$ is $T(\val u)$ or $S(\val u)$ for a node $u$ of depth $n - 2$.
+By Lemma~\ref{lem:old} it is either the value of a child of $u$, of depth $n - 1$, or the value of a node of depth at most $n - 2$; in the second case it lies in $g(1) \cup \cdots \cup g(n-1)$ by induction and is deleted.
+Conversely, let $u'$ be a node of depth $n - 1$ with parent $u$.
+By Lemma~\ref{lem:distinct}, $\val u'$ is the value of no other node, so it does not lie in $g(1), \ldots, g(n-1)$, and it occurs in the list exactly once, as the image of $\val u$ under the move from $u$ to $u'$.
+Hence it is not deleted.
+Finally, by induction the list forming $g(n)$ takes the nodes $u$ of depth $n - 2$ in lexicographical order and gives $T(\val u)$ before $S(\val u)$.
+Since words of the same length are compared on their first $n - 2$ letters before their last, the entries that remain are the values of the nodes of depth $n - 1$ in lexicographical order.
+\end{proof}
+
+\begin{corollary}\label{cor:gens}
+\begin{enumerate}
+  \item[(a)] Every rational number occurs exactly once in $g(1)g(2)g(3)\cdots$.
+  \item[(b)] A rational $x > 1$ with expansion $\bcf{c_1, \ldots, c_m}$, all $c_j \ge 2$, lies in $g(c_1 + \cdots + c_m + m - 1)$.
+  \item[(c)] The integer $n$ is the first element of $g(n)$, so $a(n) = 1 + s(1) + \cdots + s(n-1)$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) A rational $y$ lies in one of the ranges of Equation~\eqref{eq:ranges}; inverting the corresponding map gives $x \ge 1$, with $x > 1$ in the last range, and $x$ is the value of an A-word by Lemmas~\ref{lem:bcf}(b) and~\ref{lem:aword}.
+So $y$ is the value of a node, and by Lemma~\ref{lem:distinct} and Theorem~\ref{thm:levels} it occurs exactly once.
+(b) By Lemma~\ref{lem:aword}, $x$ is the value of the A-word with $k = m - 1$, $r_0 = c_m - 1$ and $r_i = c_{m-i}$, whose length is $r_0 + \sum_{i=1}^{k} (1 + r_i) = c_1 + \cdots + c_m + m - 2$, so $x$ lies in $g(c_1 + \cdots + c_m + m - 1)$ by Theorem~\ref{thm:levels}.
+(c) By induction: if $n - 1$ is the first element of $g(n-1)$, the list forming $g(n)$ begins with $T(n-1) = n = \val(T^{n-1})$, which lies in $g(n)$ by Theorem~\ref{thm:levels}.
+\end{proof}
+
+For example, $7/5 = \bcf{2, 2, 3}$ lies in $g(9)$.
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+Let $A_n$, $B_n$, $C_n$, $D_n$ be the numbers of nodes of $\tree$ of types $\ty{A}, \ty{B}, \ty{C}, \ty{D}$ at depth $n - 1$, which by Theorem~\ref{thm:levels} are the numbers of elements of $g(n)$ of each type, and set them to $0$ for $n \le 0$.
+Writing $[P]$ for $1$ if $P$ holds and $0$ otherwise, Definition~\ref{def:tree} gives, for all $n \ge 1$,
+\begin{equation}\label{eq:system}
+\begin{gathered}
+  A_n = A_{n-1} + B_{n-1} + [n = 1] - [n = 4], \qquad C_n = A_{n-1}, \\
+  B_n = C_{n-1}, \qquad D_n = B_{n-1} - [n = 4],
+\end{gathered}
+\end{equation}
+where $[n = 4]$ accounts for the childless node $ST$ at depth $2$.
+Eliminating $B_n$, $C_n$ and $D_n$ from Equation~\eqref{eq:system} gives, for all $n \ge 1$,
+\begin{equation}\label{eq:Arec}
+  A_n = A_{n-1} + A_{n-3} + [n = 1] - [n = 4], \qquad s(n) = A_n + A_{n-1} + A_{n-2} + A_{n-3} - [n = 4],
+\end{equation}
+since $B_n = A_{n-2}$ and $D_n = A_{n-3} - [n = 4]$.
+
+Let $\alpha(x)$, $\sigma(x)$ and $F(x)$ be the generating functions of $(A_n)_{n \ge 1}$, $(s(n))_{n \ge 1}$ and $(a(n))_{n \ge 1}$, and set $s(n) = a(n) = 0$ for $n \le 0$.
+By Equation~\eqref{eq:Arec},
+\begin{equation}\label{eq:sigma}
+  \alpha(x) = \frac{x - x^4}{1 - x - x^3}, \qquad
+  \sigma(x) = (1 + x + x^2 + x^3)\,\alpha(x) - x^4 ,
+\end{equation}
+so
+\begin{equation}\label{eq:sigmapoly}
+  (1 - x - x^3)\,\sigma(x) = (1 + x + x^2 + x^3)(x - x^4) - x^4 (1 - x - x^3) = x + x^2 + x^3 - x^4 - x^6 .
+\end{equation}
+Dividing Equation~\eqref{eq:sigmapoly} by $x(1 - x - x^3)$ gives Equation~\eqref{eq:mainsigma}.
+The coefficient of $x^n$ on the left of Equation~\eqref{eq:sigmapoly} is $s(n) - s(n-1) - s(n-3)$, so it is $-1$ for $n = 4, 6$ and $0$ for $n = 5$ and $n \ge 7$; this proves the statement about Equation~\eqref{eq:mainsrec}.
+
+By Corollary~\ref{cor:gens}(c), $(1 - x) F(x) = x\,(1 + \sigma(x))$, and by Equation~\eqref{eq:sigmapoly}
+\[
+  1 + \sigma(x) = \frac{1 + x^2 - x^4 - x^6}{1 - x - x^3} = \frac{(1 + x^2)(1 - x^4)}{1 - x - x^3} .
+\]
+Since $1 - x^4 = (1 - x)(1 + x)(1 + x^2)$, dividing $x(1 + \sigma(x))$ by $1 - x$ gives Equation~\eqref{eq:mainF}.
+Multiplying it out,
+\[
+  (1 - x - x^3)\, F(x) = x(1 + x)(1 + x^2)^2 = x + x^2 + 2x^3 + 2x^4 + x^5 + x^6 ,
+\]
+and the coefficient of $x^n$ on the left is $a(n) - a(n-1) - a(n-3)$.
+It is $2, 1, 1$ for $n = 4, 5, 6$ and $0$ for all $n \ge 7$, which proves the statement about Equation~\eqref{eq:mainrec}.
+Finally, Equation~\eqref{eq:mainF} can be written as
+\[
+  F(x) = \frac{Q(x)\,(x + x^3)}{1 - x - x^3} = \frac{Q(x)}{1 - x - x^3} - Q(x), \qquad Q(x) = (1 + x)(1 + x^2) .
+\]
+Since $Q$ has degree $3$ and $Q(x)/(1 - x - x^3)$ is the generating function of \oeis{A003410}, $a(n)$ is the term of index $n$ of \oeis{A003410} for $n \ge 4$.
+This completes the proof of Theorem~\ref{thm:main}. \qed
+
+\begin{remark}
+By Equation~\eqref{eq:sigma}, $\alpha(x) = x + x^2/(1 - x - x^3)$, so for $n \ge 2$ the number $A_n$ of elements of type $\ty{A}$ in $g(n)$ is the term of index $n - 2$ of Narayana's cows sequence \oeis{A000930}.
+\end{remark}
+
+\printreferences
+
+\end{document}

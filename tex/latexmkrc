@@ -1,0 +1,7 @@
+# Build with pdfLaTeX; latexmk runs biber automatically when biblatex needs it.
+# Copied from pe502-pubs. Run from this folder: latexmk -r latexmkrc a226136.tex
+# Intermediates go into build/, the PDF lands next to the source.
+$pdf_mode = 1;
+$bibtex_use = 2;
+$aux_dir = 'build';
+$out_dir = '.';
