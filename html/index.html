@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A226136 Guided Proof</title>
+<style>
+:root{
+  --bg:#fbfaf7; --text:#1f2328; --muted:#5d6166; --line:#e2dfd6; --card:#ffffff; --soft:#f3f1ea;
+  --link:#2459c9; --old:#8a8f96; --sel:#c98a00;
+  --tA:#1a9e6f; --tB:#2a78d6; --tC:#d6457d; --tD:#8a5fd6;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141517; --text:#e6e4de; --muted:#a3a7ad; --line:#2e3135; --card:#1c1e21; --soft:#23262a;
+    --link:#86a8ff; --old:#7d828a; --sel:#ffb347;
+    --tA:#199e70; --tB:#3987e5; --tC:#d55181; --tD:#9b78ea;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141517; --text:#e6e4de; --muted:#a3a7ad; --line:#2e3135; --card:#1c1e21; --soft:#23262a;
+  --link:#86a8ff; --old:#7d828a; --sel:#ffb347;
+  --tA:#199e70; --tB:#3987e5; --tC:#d55181; --tD:#9b78ea;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:820px;margin:0 auto;padding:40px 16px 80px}
+a{color:var(--link)}
+h1{font-size:clamp(26px,4vw,34px);line-height:1.2;margin:6px 0 16px;letter-spacing:-.01em}
+h2{font-size:24px;line-height:1.25;margin:64px 0 6px;padding-top:12px;border-top:1px solid var(--line)}
+h2 .step{display:block;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+h3{font-size:17px;margin:28px 0 6px}
+p{margin:0 0 14px}
+ul{margin:0 0 14px;padding-left:22px}
+li{margin:3px 0}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.9em}
+.kicker{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
+.lede{font-size:18.5px}
+.m{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.92em;white-space:nowrap}
+.disp{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:15.5px;background:var(--soft);border-radius:6px;padding:10px 14px;margin:0 0 14px;overflow-x:auto;line-height:1.7}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:20px 0}
+.box h3{margin-top:0}
+.box dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0}
+.box dt{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:15px}
+.box dd{margin:0}
+.steps{list-style:none;padding:0;margin:0;counter-reset:st}
+.steps li{position:relative;padding-left:72px;margin:10px 0}
+.steps li::before{counter-increment:st;content:"Step " counter(st);position:absolute;left:0;top:1px;font-size:13px;font-weight:600;color:var(--muted)}
+.paper{font-size:14px;color:var(--muted);margin-top:18px}
+.muted{color:var(--muted)}
+
+/* interactive panels */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin:22px 0}
+.panel-title{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:12px}
+button{font:inherit;font-size:15px;color:var(--text);background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer}
+button:hover{border-color:var(--muted)}
+button:focus-visible,input:focus-visible,.node:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+input[type=text]{font:16px ui-monospace,"SF Mono",Menlo,monospace;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 10px;width:150px}
+.nval{font:600 17px ui-monospace,"SF Mono",Menlo,monospace;min-width:28px;text-align:center;display:inline-block}
+.err{color:var(--tC);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--muted);padding:6px 10px;border-bottom:1px solid var(--line)}
+td{padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td,tr:last-child th{border-bottom:0}
+td.num,th.num{text-align:right;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums}
+.tbl{overflow-x:auto}
+.v{font-family:ui-monospace,"SF Mono",Menlo,monospace}
+.old{color:var(--old);text-decoration:line-through}
+.why{font-size:13px;color:var(--muted);margin-left:6px}
+tr.hl td{background:var(--soft)}
+.zero{color:var(--muted)}
+.result{margin-top:12px;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:15px;line-height:1.7;overflow-wrap:anywhere}
+.ty{display:inline-block;min-width:17px;height:17px;text-align:center;border-radius:3px;font:700 11px/17px system-ui,sans-serif;color:#fff;vertical-align:1px;margin-right:4px}
+.ty.A{background:var(--tA)}.ty.B{background:var(--tB)}.ty.C{background:var(--tC)}.ty.D{background:var(--tD)}
+.explain{font-size:16px}
+.explain p{margin:0 0 10px}
+.explain .move{display:grid;grid-template-columns:28px 1fr;gap:4px;margin:6px 0}
+.explain .move b{font-family:ui-monospace,"SF Mono",Menlo,monospace}
+.split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.split{grid-template-columns:1fr}}
+svg{display:block;width:100%;height:auto}
+.tree .edge{stroke:var(--muted);stroke-opacity:.45;stroke-width:1.3}
+.tree .edge.on{stroke:var(--sel);stroke-opacity:1;stroke-width:2.4}
+.tree .elab{font:12px ui-monospace,Menlo,monospace;fill:var(--muted)}
+.tree .ghost{fill:none;stroke:var(--old);stroke-width:1.4;stroke-dasharray:5 4}
+.tree .glab{font:12px ui-monospace,Menlo,monospace;fill:var(--old)}
+.tree .node{cursor:pointer}
+.tree .node rect.b{fill:var(--card);stroke-width:1.5}
+.tree .node:hover rect.b{fill:var(--soft)}
+.tree .node.sel rect.b{stroke:var(--sel)!important;stroke-width:3}
+.tree .node text{font:13px ui-monospace,Menlo,monospace;fill:var(--text)}
+.tree .node text.tl{font:700 10px system-ui,sans-serif;fill:#fff}
+.tree .col{font:600 12px system-ui,sans-serif;fill:var(--muted)}
+.line .lab{font:600 13px system-ui,sans-serif;fill:var(--text)}
+.line .sub{font:12px system-ui,sans-serif;fill:var(--muted)}
+.line .tick{font:12px ui-monospace,Menlo,monospace;fill:var(--muted)}
+.line .ax{stroke:var(--muted);stroke-width:1}
+.rules td:first-child{white-space:nowrap}
+.path{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:15px;line-height:1.8;overflow-wrap:anywhere}
+.path .mv{color:var(--muted);font-size:12px;margin:0 2px}
+ol.how{margin:0;padding-left:22px}
+ol.how li{margin:6px 0}
+.checks{list-style:none;padding:0;margin:0}
+.checks li{display:grid;grid-template-columns:24px 1fr;gap:6px;margin:8px 0}
+.ok{color:var(--tA);font-weight:700}
+.bad{color:var(--tC);font-weight:700}
+footer{margin-top:60px;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+
+<p class="kicker">OEIS A226136 · a guided reading of the proof</p>
+<h1>Where do the integers land in Kimberling's list of the rationals?</h1>
+
+<p class="lede">Start with the number 1 and two moves:</p>
+<ul>
+  <li><b>T</b> adds one: <span class="m">T(x) = x + 1</span>.</li>
+  <li><b>S</b> flips and changes sign: <span class="m">S(x) = −1/x</span>.</li>
+</ul>
+<p>Generation 1 is just the number 1. To make the next generation, apply T and then S to each number of the current generation, in order, and keep only the results that have never appeared before. The first five generations are</p>
+<div class="disp">g(1) = (1)<br>g(2) = (2, −1)<br>g(3) = (3, −1/2, 0)<br>g(4) = (4, −1/3, 1/2)<br>g(5) = (5, −1/4, 2/3, 3/2, −2)</div>
+<p>Writing the generations one after another gives a list of rational numbers: 1, 2, −1, 3, −1/2, 0, 4, −1/3, 1/2, 5, … The integer n turns out to be the first number of generation n. Its position in the whole list is <span class="m">a(n)</span>, sequence A226136:</p>
+<div class="disp">a(n) = 1, 2, 4, 7, 10, 15, 22, 32, 47, 69, 101, 148, …</div>
+<p>Colin Barker noticed that from n = 7 on, each term is the previous term plus the term three places back: 22 = 15 + 7, then 32 = 22 + 10, then 47 = 32 + 15. The paper proves that this holds for every n ≥ 7. This page walks through the proof with live examples.</p>
+
+<div class="box">
+  <h3>Symbols used on this page</h3>
+  <dl>
+    <dt>T, S</dt><dd>the two moves, <span class="m">T(x) = x + 1</span> and <span class="m">S(x) = −1/x</span></dd>
+    <dt>g(n)</dt><dd>generation n, a list of numbers</dd>
+    <dt>s(n)</dt><dd>how many numbers are in g(n)</dd>
+    <dt>a(n)</dt><dd>the position of the integer n in the list g(1), g(2), g(3), … written out in a row</dd>
+    <dt>address</dt><dd>the string of moves that leads from 1 to a number; the paper calls it a word. The address TTS means 1 → 2 → 3 → −1/3.</dd>
+  </dl>
+</div>
+
+<h3>The proof in four steps</h3>
+<ol class="steps">
+  <li><a href="#build">Build the list</a> and see which numbers get crossed out. The crossing out is the hard part: whether a number survives seems to depend on everything that came before.</li>
+  <li><a href="#types">Give every number one of four types</a>, A, B, C or D. The type alone decides which of the number's two moves give new numbers.</li>
+  <li><a href="#address">Show that the moves Step 2 calls new really are new.</a> The reason is that every rational number has exactly one address.</li>
+  <li><a href="#count">Count.</a> Each type makes a fixed number of new numbers of each type, and that gives <span class="m">a(n) = a(n−1) + a(n−3)</span>.</li>
+</ol>
+
+<!-- ================= STEP 1 ================= -->
+<h2 id="build"><span class="step">Step 1</span>Build the list</h2>
+<p>To form g(n), go through g(n−1) in order. For each number x, write x + 1 and then −1/x. When x = 0 there is no −1/x, so skip it. Then cross out every number that has already appeared.</p>
+<p>For example, here is g(4) formed from g(3) = (3, −1/2, 0):</p>
+<ul>
+  <li>From 3 come 4 and −1/3. Both are new.</li>
+  <li>From −1/2 come 1/2, which is new, and 2, which is crossed out because it is in g(2).</li>
+  <li>From 0 comes 1, which is crossed out because it is g(1). There is no −1/0.</li>
+</ul>
+<p>So g(4) = (4, −1/3, 1/2). Use the buttons to watch later generations form.</p>
+
+<div class="panel">
+  <p class="panel-title">Forming one generation from the previous one</p>
+  <div class="controls">
+    <button id="bDn" aria-label="Previous generation">◀</button>
+    <span>forming g(<span class="nval" id="bN">4</span>)</span>
+    <button id="bUp" aria-label="Next generation">▶</button>
+    <span class="muted" id="bSummary"></span>
+  </div>
+  <div class="tbl"><table><thead><tr><th>x in g(<span id="bPrev">3</span>)</th><th>x + 1</th><th>−1/x</th></tr></thead><tbody id="bBody"></tbody></table></div>
+  <div class="result" id="bResult"></div>
+</div>
+
+<h3>Why the integers come first</h3>
+<p>The integer n − 1 is the first number of g(n − 1), so the first thing written when forming g(n) is (n − 1) + 1 = n. It has never appeared before, so it stays. That makes n the first number of g(n), and its position is one more than the total length of the generations before it:</p>
+<div class="disp">a(n) = 1 + s(1) + s(2) + ⋯ + s(n − 1)</div>
+<p>For example, a(5) = 1 + 1 + 2 + 3 + 3 = 10.</p>
+<div class="tbl"><table id="saTbl"></table></div>
+<p style="margin-top:14px">So the question is about the sizes s(n). The trouble is the crossing out: to know how many numbers survive, it seems you need to remember everything that came before. Steps 2 and 3 show that you don't.</p>
+<p class="paper">In the paper: <a href="../tex/a226136.pdf#page=1" target="_blank" rel="noopener">§1, p. 1</a> and <a href="../tex/a226136.pdf#page=5" target="_blank" rel="noopener">Corollary 9(c), p. 5</a>.</p>
+
+<!-- ================= STEP 2 ================= -->
+<h2 id="types"><span class="step">Step 2</span>Four types, and which moves repeat</h2>
+<p>Two facts about the moves explain every crossed-out number.</p>
+<p><b>Fact 1: S undoes itself.</b> <span class="m">S(S(x)) = −1/(−1/x) = x</span>. So if y was made from x by an S move, the S move from y just gives back x, which is old.</p>
+<p><b>Fact 2: the five moves T, S, T, S, T lead from x to −1/x.</b> Starting from x:</p>
+<div class="disp">x → x + 1 → −1/(x + 1) → x/(x + 1) → −(x + 1)/x → −1/x</div>
+<p>For example, from x = 2: 2 → 3 → −1/3 → 2/3 → −3/2 → −1/2. But −1/2 = S(2) was already made directly from 2, back in g(3). So the last T of this chain always lands on an old number.</p>
+<p>To use these facts, the proof labels each number with a type that records how it was made:</p>
+<div class="tbl"><table class="rules">
+  <thead><tr><th>Type</th><th>How it was made</th><th>Its T move</th><th>Its S move</th></tr></thead>
+  <tbody>
+    <tr><td><span class="ty A">A</span></td><td>the starting 1, or by T from an A or a B</td><td>new, type A</td><td>new, type C</td></tr>
+    <tr><td><span class="ty C">C</span></td><td>by S from an A</td><td>new, type B</td><td>old, by Fact 1</td></tr>
+    <tr><td><span class="ty B">B</span></td><td>by T from a C</td><td>new, type A</td><td>new, type D</td></tr>
+    <tr><td><span class="ty D">D</span></td><td>by S from a B</td><td>old, by Fact 2</td><td>old, by Fact 1</td></tr>
+  </tbody>
+</table></div>
+<p style="margin-top:14px">The S moves marked old are Fact 1: types C and D were made by S. The T move of a type D number is Fact 2. Trace a type D number back: it was made by S from a B, the B by T from a C, the C by S from an A, and the A by T from some number v. So the type D number is v followed by T, S, T, S, and its own T move completes T, S, T, S, T, which lands on S(v). But S(v) was already made directly from v, in the generation right after v's.</p>
+<p>There is one exception, at the very start. Tracing back as above can end at the starting 1 instead of at some v: then the C is −1 and the B is 0. Its T move gives T(0) = 1, which is old, and S(0) does not exist. So 0 makes nothing.</p>
+<p>The picture below draws every number as a box marked with its type, and joins it to the number it was made from. Read top to bottom, each column is one generation from Step 1. Click any number to see where its two moves go and why.</p>
+
+<div class="panel">
+  <p class="panel-title">The numbers of g(1) to g(7), each joined to the number it came from</p>
+  <div class="split">
+    <svg id="tree" class="tree" viewBox="0 0 520 420" role="img" aria-label="Tree of the first seven generations"></svg>
+    <div class="explain" id="treeInfo" aria-live="polite"></div>
+  </div>
+  <p class="muted" style="font-size:14px;margin:10px 0 0">Highlighted: the path from 1 to the chosen number. Dashed: a move that lands on an old number, drawn back to where that number first appeared.</p>
+</div>
+<p class="paper">In the paper: <a href="../tex/a226136.pdf#page=2" target="_blank" rel="noopener">Equation (2.1) and Definition 2, p. 2</a>, <a href="../tex/a226136.pdf#page=4" target="_blank" rel="noopener">Lemma 7, p. 4</a>.</p>
+
+<!-- ================= STEP 3 ================= -->
+<h2 id="address"><span class="step">Step 3</span>Nothing else repeats: every number has one address</h2>
+<p>Step 2 shows that the moves the table marks old really are old. The proof also needs the other direction: the moves marked new really are new, so the picture never shows the same number twice. It gets this by showing that every rational number has exactly one address.</p>
+
+<h3>The type can be read off the value</h3>
+<p>Type A numbers are at least 1. Type C numbers lie from −1 up to (but not including) 0, type B numbers from 0 up to 1, and type D numbers lie below −1. So two numbers of different types are never equal, and for any rational number you can tell which type it would have.</p>
+<div class="panel">
+  <p class="panel-title">The four types on the number line (squeezed so that the whole line fits)</p>
+  <svg id="line" class="line" viewBox="0 0 760 130" role="img" aria-label="The number line split into four ranges by type"></svg>
+</div>
+
+<h3>Type A numbers: rounding up, then flipping</h3>
+<p>The address of a type A number is made of runs of T separated by single S's: <span class="m">T…T S T…T S … S T…T</span>, where the first run has at least one T and every later run has at least two. The lengths of the runs can be read off from the number x by a version of Euclid's algorithm that rounds up instead of down:</p>
+<ol class="how">
+  <li>Round x up to a whole number c, written ⌈x⌉.</li>
+  <li>If x = c, stop.</li>
+  <li>Otherwise replace x by 1/(c − x), which is again bigger than 1, and go back to the first line.</li>
+</ol>
+<p style="margin-top:12px">Each step is forced, so the list of rounded values c₁, c₂, …, c<sub>m</sub> is unique. The address reads this list backwards, with one T fewer in the first run: T repeated c<sub>m</sub> − 1 times, then S followed by c<sub>m−1</sub> T's, and so on, ending with S followed by c₁ T's.</p>
+<p>Example, x = 7/5:</p>
+<ul>
+  <li>⌈7/5⌉ = 2, and 1/(2 − 7/5) = 5/3.</li>
+  <li>⌈5/3⌉ = 2, and 1/(2 − 5/3) = 3.</li>
+  <li>⌈3⌉ = 3, a whole number, so stop.</li>
+</ul>
+<p>The list is c = (2, 2, 3), so the address is TT S TT S TT, and indeed</p>
+<div class="disp">1 → 2 → 3 → −1/3 → 2/3 → 5/3 → −3/5 → 2/5 → 7/5</div>
+<p>That is 8 moves, so 7/5 is in g(9). In general a number x &gt; 1 with list c₁, …, c<sub>m</sub> appears in generation c₁ + ⋯ + c<sub>m</sub> + m − 1, which here is 7 + 3 − 1 = 9.</p>
+
+<h3>Types B, C and D</h3>
+<p>A number of type C, B or D is one, two or three moves past a type A number x. Its address is x's address followed by S, by S T, or by S T S. Undoing those moves gives back x:</p>
+<div class="tbl"><table>
+  <thead><tr><th>Type</th><th>Address ends in</th><th>Value</th><th>Recover x from the value y</th></tr></thead>
+  <tbody>
+    <tr><td><span class="ty C">C</span></td><td class="v">S</td><td class="v">y = −1/x</td><td class="v">x = −1/y</td></tr>
+    <tr><td><span class="ty B">B</span></td><td class="v">S T</td><td class="v">y = 1 − 1/x</td><td class="v">x = 1/(1 − y)</td></tr>
+    <tr><td><span class="ty D">D</span></td><td class="v">S T S</td><td class="v">y = x/(1 − x)</td><td class="v">x = y/(1 + y)</td></tr>
+  </tbody>
+</table></div>
+<p style="margin-top:14px">Together: given any rational number, its value fixes its type, the type fixes x, and the algorithm fixes x's address. So every rational number has exactly one address. That is why the picture in Step 2 never repeats a number, and why every rational number appears somewhere in the list.</p>
+
+<div class="panel">
+  <p class="panel-title">Find the address of any rational number</p>
+  <div class="controls">
+    <label for="aY">number</label>
+    <input type="text" id="aY" value="-7/3" spellcheck="false" autocomplete="off">
+    <button id="aGo">Find</button>
+    <span class="err" id="aErr"></span>
+  </div>
+  <div class="controls" id="aPresets"></div>
+  <div class="explain" id="aOut" aria-live="polite"></div>
+</div>
+<p class="paper">In the paper: <a href="../tex/a226136.pdf#page=3" target="_blank" rel="noopener">Lemmas 3 and 4, p. 3</a>, <a href="../tex/a226136.pdf#page=4" target="_blank" rel="noopener">Lemmas 5 and 6, p. 4</a>, <a href="../tex/a226136.pdf#page=5" target="_blank" rel="noopener">Theorem 8 and Corollary 9, p. 5</a>.</p>
+
+<!-- ================= STEP 4 ================= -->
+<h2 id="count"><span class="step">Step 4</span>Count the types</h2>
+<p>Now the counting is mechanical. Every number in a generation has a type, and the table in Step 2 says what it adds to the next generation:</p>
+<ul>
+  <li>an A makes one A (its T move) and one C (its S move);</li>
+  <li>a C makes one B;</li>
+  <li>a B makes one A and one D;</li>
+  <li>a D makes nothing new.</li>
+</ul>
+<p>Write A<sub>n</sub>, B<sub>n</sub>, C<sub>n</sub> and D<sub>n</sub> for how many numbers of each type are in g(n). Then</p>
+<div class="disp">A<sub>n</sub> = A<sub>n−1</sub> + B<sub>n−1</sub>,  B<sub>n</sub> = C<sub>n−1</sub>,  C<sub>n</sub> = A<sub>n−1</sub>,  D<sub>n</sub> = B<sub>n−1</sub></div>
+<p>The one exception is g(4): the number 0 is a B in g(3) but makes nothing, so A<sub>4</sub> and D<sub>4</sub> are each one smaller.</p>
+
+<div class="panel">
+  <p class="panel-title">From one generation's types to the next</p>
+  <div class="controls">
+    <button id="cDn" aria-label="Previous generation">◀</button>
+    <span>g(<span class="nval" id="cN">7</span>)</span>
+    <button id="cUp" aria-label="Next generation">▶</button>
+  </div>
+  <div class="explain" id="cOut" aria-live="polite"></div>
+  <div class="tbl" style="margin-top:12px"><table>
+    <thead><tr><th class="num">n</th><th class="num"><span class="ty A">A</span></th><th class="num"><span class="ty B">B</span></th><th class="num"><span class="ty C">C</span></th><th class="num"><span class="ty D">D</span></th><th class="num">s(n)</th><th class="num">a(n)</th><th class="num">a(n) − a(n−1) − a(n−3)</th></tr></thead>
+    <tbody id="cBody"></tbody>
+  </table></div>
+</div>
+
+<h3>From the counts to the recurrence</h3>
+<p>Following the B's back two generations, B<sub>n−1</sub> = C<sub>n−2</sub> = A<sub>n−3</sub>. So</p>
+<div class="disp">A<sub>n</sub> = A<sub>n−1</sub> + A<sub>n−3</sub></div>
+<p>The other three counts are earlier A's (B<sub>n</sub> = A<sub>n−2</sub>, C<sub>n</sub> = A<sub>n−1</sub>, D<sub>n</sub> = A<sub>n−3</sub>), so they follow the same rule, and so does their sum s(n). The exceptions at the start (the starting 1, and the 0 in g(3)) spoil this for small n, so</p>
+<div class="disp">s(n) = s(n−1) + s(n−3)  for n = 5 and every n ≥ 7.</div>
+<p>Finally, a(n) = 1 + s(1) + ⋯ + s(n−1), so a(n) − a(n−1) = s(n−1). Call the gap in Barker's rule d(n) = a(n) − a(n−1) − a(n−3). Then</p>
+<div class="disp">d(n) − d(n−1) = s(n−1) − s(n−2) − s(n−4)</div>
+<p>which is 0 once n − 1 ≥ 7. So d(n) keeps the same value from n = 7 on, and d(7) = 22 − 15 − 7 = 0. That is Barker's conjecture: <b>a(n) = a(n−1) + a(n−3) for every n ≥ 7</b>. The last column of the table shows d(n): 2, 1, 1 at n = 4, 5, 6, then 0 from n = 7 on.</p>
+<p>The paper writes the same computation with generating functions, which also proves Barker's formula</p>
+<div class="disp">a(1)x + a(2)x² + a(3)x³ + ⋯ = x(1 + x)(1 + x²)² / (1 − x − x³)</div>
+<p class="paper">In the paper: <a href="../tex/a226136.pdf#page=5" target="_blank" rel="noopener">§5, Equations (5.1) and (5.2), p. 5</a>, <a href="../tex/a226136.pdf#page=6" target="_blank" rel="noopener">Equations (5.3) and (5.4), p. 6</a>, <a href="../tex/a226136.pdf#page=1" target="_blank" rel="noopener">Theorem 1, p. 1</a>.</p>
+
+<!-- ================= CHECKS ================= -->
+<h2 id="checks"><span class="step">Checked</span>What this page recomputed</h2>
+<p id="kIntro">When it loads, this page builds the generations by the rule of Step 1, with exact fractions, and tests the claims above on every number.</p>
+<ul class="checks" id="kList"></ul>
+<p class="paper">The same tests are in the Python scripts <a href="https://github.com/charlesreid1/A226136/blob/main/python/a226136.py"><code>a226136.py</code></a>, <a href="https://github.com/charlesreid1/A226136/blob/main/python/four_types.py"><code>four_types.py</code></a>, <a href="https://github.com/charlesreid1/A226136/blob/main/python/cf.py"><code>cf.py</code></a> and <a href="https://github.com/charlesreid1/A226136/blob/main/python/bfile.py"><code>bfile.py</code></a>, which writes the b-file <a href="https://github.com/charlesreid1/A226136/blob/main/data/b226136.txt"><code>b226136.txt</code></a>. The paper is <a href="../tex/a226136.pdf" target="_blank" rel="noopener">a226136.pdf</a>.</p>
+
+<footer>Charles (Chaz) Reid · proof of Barker's conjecture for A226136 · <a href="../tex/a226136.pdf" target="_blank" rel="noopener">the paper (PDF)</a> · in memory of Colin Barker · <a href="https://github.com/charlesreid1/A226136">github.com/charlesreid1/A226136</a></footer>
+</main>
+
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const MINUS = '−';
+const BFILE = [1,2,4,7,10,15,22,32,47,69,101,148,217,318,466,683,1001,1467,2150,3151,4618,6768,9919,14537,21305,31224,45761,67066,98290,144051];
+
+/* ---------- fractions ---------- */
+function gcd(a, b){ a = Math.abs(a); b = Math.abs(b); while (b){ const t = a % b; a = b; b = t; } return a; }
+function rat(p, q){ if (q < 0){ p = -p; q = -q; } const g = gcd(p, q) || 1; return [p/g, q/g]; }
+function rs(p, q){ const s = p < 0 ? MINUS : ''; const a = Math.abs(p); return q === 1 ? s + a : s + a + '/' + q; }
+const vs = v => rs(v.p, v.q);
+function typeOf(p, q){ if (p >= q) return 'A'; if (p >= 0) return 'B'; if (-p <= q) return 'C'; return 'D'; }
+const tyb = t => '<span class="ty ' + t + '">' + t + '</span>';
+function parseRat(s){
+  s = String(s).trim().replace(/[−–—]/g, '-').replace(/\s+/g, '');
+  let m = s.match(/^(-?\d+)(?:\/(-?\d+))?$/);
+  if (m){ const p = Number(m[1]), q = m[2] === undefined ? 1 : Number(m[2]); if (!q || Math.abs(p) > 1e9 || Math.abs(q) > 1e9) return null; return rat(p, q); }
+  m = s.match(/^(-?)(\d*)\.(\d{1,6})$/);
+  if (m){ const q = Math.pow(10, m[3].length), p = Number(m[2] || '0')*q + Number(m[3]); return rat(m[1] ? -p : p, q); }
+  return null;
+}
+// rounding-up Euclid for p/q > 1
+function ceilSteps(p, q){
+  const out = [];
+  for (;;){
+    const c = Math.floor((p + q - 1)/q);
+    if (q === 1){ out.push({p, q, c, next: null}); return out; }
+    const nx = rat(q, c*q - p); out.push({p, q, c, next: nx});
+    if (out.length > 300) return null;
+    p = nx[0]; q = nx[1];
+  }
+}
+function addrFromC(cs){ const m = cs.length; let w = 'T'.repeat(cs[m - 1] - 1); for (let i = m - 2; i >= 0; i--) w += 'S' + 'T'.repeat(cs[i]); return w; }
+const ENDING = {A: '', C: 'S', B: 'ST', D: 'STS'};
+function undo(p, q, t){ if (t === 'A') return [p, q]; if (t === 'C') return rat(q, -p); if (t === 'B') return rat(q, q - p); return rat(p, q + p); }
+function addressOf(p, q){
+  const t = typeOf(p, q), x = undo(p, q, t);
+  if (x[0] === x[1]) return ENDING[t];
+  const st = ceilSteps(x[0], x[1]); if (!st) return null;
+  return addrFromC(st.map(s => s.c)) + ENDING[t];
+}
+function walk(addr){ let p = 1, q = 1; const out = [[1, 1]]; for (const ch of addr){ if (ch === 'T') p += q; else [p, q] = rat(-q, p); out.push([p, q]); } return out; }
+function runs(addr){ return addr.replace(/T+/g, m => m.length > 2 ? 'T<sup>' + m.length + '</sup>' : m); }
+
+/* ---------- the construction of Step 1 ---------- */
+const RULE = {A: {T: 'A', S: 'C'}, B: {T: 'A', S: 'D'}, C: {T: 'B'}, D: {}};
+const K = {N: 0, gens: [null], seen: new Map(), all: [], pos: 1};
+function ensure(N){
+  if (!K.N){
+    const r = {id: 0, p: 1, q: 1, type: 'A', gen: 1, idx: 0, pos: 1, parent: null, move: '', out: [], kids: {}};
+    K.all.push(r); K.seen.set('1/1', r); K.gens[1] = [r]; K.pos = 2; K.N = 1;
+  }
+  for (let n = K.N + 1; n <= N; n++){
+    const cur = [];
+    for (const u of K.gens[n - 1]){
+      for (const m of ['T', 'S']){
+        const r = m === 'T' ? [u.p + u.q, u.q] : (u.p === 0 ? null : rat(-u.q, u.p));
+        const e = {u, m, r, kept: false, rule: u.p === 0 ? undefined : RULE[u.type][m]};
+        if (r){
+          const k = r[0] + '/' + r[1], old = K.seen.get(k);
+          if (old) e.old = old;
+          else {
+            const v = {id: K.all.length, p: r[0], q: r[1], type: e.rule || '?', gen: n, idx: cur.length, pos: K.pos++, parent: u, move: m, out: [], kids: {}};
+            K.all.push(v); K.seen.set(k, v); cur.push(v); u.kids[m] = v; e.kept = true; e.node = v;
+          }
+        }
+        if (!e.kept) whyOld(e);
+        u.out.push(e);
+      }
+    }
+    K.gens[n] = cur; K.N = n;
+  }
+}
+// which case of Step 2 explains a move that gives nothing new, and the earlier number it predicts
+function whyOld(e){
+  const u = e.u;
+  if (u.p === 0){ e.cas = 'zero'; e.expect = e.m === 'T' ? K.all[0] : null; }
+  else if (e.m === 'S' && (u.type === 'C' || u.type === 'D')){ e.cas = 'fact1'; e.expect = u.parent; }
+  else if (e.m === 'T' && u.type === 'D'){ const v = u.parent.parent.parent.parent; e.cas = 'fact2'; e.expect = v ? v.kids.S : undefined; }
+  else e.cas = 'none';
+  e.ok = e.cas !== 'none' && (e.r ? e.old === e.expect : e.expect === null);
+}
+const addrOf = v => { const a = []; while (v.parent){ a.push(v.move); v = v.parent; } return a.reverse().join(''); };
+const sOf = n => n >= 1 ? K.gens[n].length : 0;
+const aOf = n => n >= 1 ? K.gens[n][0].pos : 0;
+function counts(n){ const c = {A: 0, B: 0, C: 0, D: 0}; if (n >= 1) for (const v of K.gens[n]) c[v.type]++; return c; }
+
+/* ---------- Step 1 panel ---------- */
+let bN = 4;
+function drawBuild(){
+  ensure(bN);
+  $('bN').textContent = bN; $('bPrev').textContent = bN - 1;
+  const cell = e => {
+    if (!e.r) return '<span class="zero">no −1/0</span>';
+    if (e.kept) return '<span class="v">' + vs(e.node) + '</span>';
+    return '<span class="v old">' + rs(e.r[0], e.r[1]) + '</span><span class="why">already in g(' + e.old.gen + ')</span>';
+  };
+  let crossed = 0;
+  $('bBody').innerHTML = K.gens[bN - 1].map(u => {
+    crossed += u.out.filter(e => e.r && !e.kept).length;
+    return '<tr><td class="v">' + vs(u) + '</td><td>' + cell(u.out[0]) + '</td><td>' + cell(u.out[1]) + '</td></tr>';
+  }).join('');
+  const g = K.gens[bN];
+  $('bSummary').textContent = crossed + ' crossed out, ' + g.length + ' kept';
+  $('bResult').innerHTML = 'g(' + bN + ') = (' + g.map(vs).join(', ') + ')<br><span class="muted">s(' + bN + ') = ' + g.length + ' numbers; the integer ' + bN + ' comes first, at position a(' + bN + ') = ' + aOf(bN) + '.</span>';
+}
+$('bDn').onclick = () => { bN = Math.max(2, bN - 1); drawBuild(); };
+$('bUp').onclick = () => { bN = Math.min(10, bN + 1); drawBuild(); };
+function drawSA(){
+  ensure(13);
+  const ns = []; for (let n = 1; n <= 12; n++) ns.push(n);
+  $('saTbl').innerHTML = '<tr><th>n</th>' + ns.map(n => '<td class="num">' + n + '</td>').join('') + '</tr>' +
+    '<tr><th>s(n)</th>' + ns.map(n => '<td class="num">' + sOf(n) + '</td>').join('') + '</tr>' +
+    '<tr><th>a(n)</th>' + ns.map(n => '<td class="num">' + aOf(n) + '</td>').join('') + '</tr>';
+}
+
+/* ---------- Step 2 panel: the tree ---------- */
+const TREE_GENS = 7;
+let sel = null, pos = {};
+function drawTree(){
+  ensure(TREE_GENS + 1);
+  if (!sel) sel = K.seen.get('-2/1');
+  const cols = []; for (let n = 1; n <= TREE_GENS; n++) cols.push(K.gens[n]);
+  const maxLen = Math.max(...cols.map(c => c.length));
+  const W = 520, H = Math.max(300, maxLen*40 + 30), x0 = 30, x1 = W - 34;
+  const X = i => x0 + i*(x1 - x0)/(TREE_GENS - 1);
+  pos = {};
+  cols.forEach((c, i) => c.forEach((v, j) => { pos[v.id] = [X(i), 28 + (j + 0.5)*(H - 34)/c.length]; }));
+  const path = new Set(); for (let v = sel; v; v = v.parent) path.add(v.id);
+  let s = '';
+  cols.forEach((c, i) => { s += '<text class="col" x="' + X(i) + '" y="14" text-anchor="middle">g(' + (i + 1) + ')</text>'; });
+  for (const c of cols.slice(1)) for (const v of c){
+    const [ax, ay] = pos[v.parent.id], [bx, by] = pos[v.id], on = path.has(v.id);
+    s += '<line class="edge' + (on ? ' on' : '') + '" x1="' + ax + '" y1="' + ay + '" x2="' + bx + '" y2="' + by + '"/>';
+    s += '<text class="elab" x="' + ((ax + bx)/2) + '" y="' + ((ay + by)/2 - 5) + '" text-anchor="middle">' + v.move + '</text>';
+  }
+  for (const e of sel.out){
+    if (e.kept || !e.old || !pos[e.old.id]) continue;
+    const [ax, ay] = pos[sel.id], [bx, by] = pos[e.old.id];
+    const mx = (ax + bx)/2, my = (ay + by)/2, dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1, b = Math.min(70, L*0.3)*(e.m === 'T' ? 1 : -1);
+    const cx = mx - dy/L*b, cy = my + dx/L*b;
+    s += '<path class="ghost" d="M' + ax + ',' + ay + ' Q' + cx + ',' + cy + ' ' + bx + ',' + by + '"/>';
+    s += '<text class="glab" x="' + (0.25*ax + 0.5*cx + 0.25*bx) + '" y="' + (0.25*ay + 0.5*cy + 0.25*by - 4) + '" text-anchor="middle">' + e.m + '</text>';
+  }
+  for (const c of cols) for (const v of c){
+    const [x, y] = pos[v.id], t = vs(v), w = t.length*7.8 + 30;
+    s += '<g class="node' + (v === sel ? ' sel' : '') + '" data-id="' + v.id + '" tabindex="0" role="button" aria-label="' + t + ', type ' + v.type + '">' +
+      '<rect class="b" x="' + (x - w/2) + '" y="' + (y - 12) + '" width="' + w + '" height="24" rx="4" style="stroke:var(--t' + v.type + ')"/>' +
+      '<rect x="' + (x - w/2 + 4) + '" y="' + (y - 8) + '" width="16" height="16" rx="3" style="fill:var(--t' + v.type + ')"/>' +
+      '<text class="tl" x="' + (x - w/2 + 12) + '" y="' + (y + 4) + '" text-anchor="middle">' + v.type + '</text>' +
+      '<text x="' + (x - w/2 + 24) + '" y="' + (y + 4.5) + '">' + t + '</text></g>';
+  }
+  const svg = $('tree'); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.innerHTML = s;
+  drawTreeInfo();
+}
+function pathText(v){ const a = []; for (let u = v; u; u = u.parent) a.push(vs(u)); return a.reverse().join(' → '); }
+function drawTreeInfo(){
+  const v = sel, a = addrOf(v);
+  let h = '<p><b class="v">' + vs(v) + '</b> is in g(' + v.gen + '). ' + (a ? 'Address ' + a + ': ' + pathText(v) + '.' : 'It is the starting number.') + '</p>';
+  if (v.parent){
+    const how = {A: 'by T from ' + vs(v.parent) + ', a type ' + v.parent.type, C: 'by S from ' + vs(v.parent) + ', a type A', B: 'by T from ' + vs(v.parent) + ', a type C', D: 'by S from ' + vs(v.parent) + ', a type B'}[v.type];
+    h += '<p>' + tyb(v.type) + 'Type ' + v.type + ': it was made ' + how + '.</p>';
+  } else h += '<p>' + tyb('A') + 'Type A.</p>';
+  h += '<p style="margin-top:14px"><b>Its two moves</b></p>';
+  for (const e of v.out){
+    let t;
+    if (!e.r) t = 'S(0) = −1/0 does not exist.';
+    else if (e.kept) t = (e.m === 'T' ? vs(v) + ' + 1 = ' : '−1/(' + vs(v) + ') = ') + '<b class="v">' + vs(e.node) + '</b>: new, ' + tyb(e.node.type) + 'type ' + e.node.type + ', in g(' + e.node.gen + ').';
+    else {
+      const val = rs(e.r[0], e.r[1]);
+      if (e.cas === 'fact1') t = '−1/(' + vs(v) + ') = <b class="v old">' + val + '</b>: old. Fact 1: S undoes the S that made ' + vs(v) + ', giving back ' + val + ' from g(' + e.old.gen + ').';
+      else if (e.cas === 'zero') t = 'T(0) = <b class="v old">1</b>: old, the starting number.';
+      else if (e.cas === 'fact2'){
+        const chain = []; let u = v; for (let i = 0; i < 4; i++){ chain.push(vs(u)); u = u.parent; } chain.push(vs(u)); chain.reverse();
+        t = vs(v) + ' + 1 = <b class="v old">' + val + '</b>: old. Fact 2: from v = ' + chain[0] + ', the moves T, S, T, S, T run ' + chain.join(' → ') + ' → ' + val + ', ending at S(' + chain[0] + ') = ' + val + ', which is already in g(' + e.old.gen + ').';
+      } else t = val + ': old.';
+    }
+    h += '<div class="move"><b>' + e.m + '</b><span>' + t + '</span></div>';
+  }
+  $('treeInfo').innerHTML = h;
+}
+function pick(el){ const g = el.closest && el.closest('.node'); if (!g) return; sel = K.all[+g.dataset.id]; drawTree(); const n = $('tree').querySelector('.node[data-id="' + sel.id + '"]'); if (n) n.focus({preventScroll: true}); }
+$('tree').addEventListener('click', e => pick(e.target));
+$('tree').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pick(e.target); } });
+
+/* ---------- Step 3: number line and address finder ---------- */
+const phi = y => y/(1 + Math.abs(y));
+function drawLine(){
+  const L = 30, R = 730, X = y => L + (phi(y) + 1)/2*(R - L), yA = 70;
+  const bands = [['D', -Infinity, -1, 'below −1', 'address ends S T S'], ['C', -1, 0, '−1 up to 0', 'address ends S'], ['B', 0, 1, '0 up to 1', 'address ends S T'], ['A', 1, Infinity, '1 and up', 'runs of T, single S']];
+  let s = '';
+  for (const [t, lo, hi, lab, sub] of bands){
+    const a = lo === -Infinity ? L : X(lo), b = hi === Infinity ? R : X(hi);
+    s += '<rect x="' + (a + 2) + '" y="' + (yA - 5) + '" width="' + (b - a - 4) + '" height="10" rx="3" style="fill:var(--t' + t + ')"/>';
+    s += '<text class="lab" x="' + ((a + b)/2) + '" y="18" text-anchor="middle">Type ' + t + ': ' + lab + '</text>';
+    s += '<text class="sub" x="' + ((a + b)/2) + '" y="36" text-anchor="middle">' + sub + '</text>';
+  }
+  for (const [y, lab] of [[-3, '−3'], [-2, '−2'], [-1, '−1'], [-0.5, '−1/2'], [0, '0'], [0.5, '1/2'], [1, '1'], [2, '2'], [3, '3']]){
+    s += '<line class="ax" x1="' + X(y) + '" y1="' + (yA + 8) + '" x2="' + X(y) + '" y2="' + (yA + 14) + '"/><text class="tick" x="' + X(y) + '" y="' + (yA + 28) + '" text-anchor="middle">' + lab + '</text>';
+  }
+  for (const y of [-2, -1/3, 2/3, 2]) s += '<circle cx="' + X(y) + '" cy="' + yA + '" r="5" style="fill:var(--bg);stroke:var(--text);stroke-width:2"/>';
+  s += '<text class="sub" x="380" y="122" text-anchor="middle">circled: −2 (type D), −1/3 (type C), 2/3 (type B) and 2 (type A)</text>';
+  $('line').innerHTML = s;
+}
+const PRESETS = ['-7/3', '7/5', '5/8', '0', '-1/4', '22/7', '-3/2'];
+function findAddress(){
+  const r = parseRat($('aY').value);
+  if (!r){ $('aErr').textContent = 'Type a fraction such as 7/5 or -2/9.'; return; }
+  $('aErr').textContent = '';
+  const [p, q] = r, t = typeOf(p, q), x = undo(p, q, t), y = rs(p, q);
+  const range = {A: 'at least 1', C: 'from −1 up to 0', B: 'from 0 up to 1', D: 'below −1'}[t];
+  const inv = {A: 'x = y', C: 'x = −1/y', B: 'x = 1/(1 − y)', D: 'x = y/(1 + y)'}[t];
+  const items = [];
+  items.push(tyb(t) + y + ' is ' + range + ', so it has type ' + t + '.');
+  if (t !== 'A') items.push('Undo the ending ' + ENDING[t].split('').join(' ') + ': ' + inv + ' = ' + rs(x[0], x[1]) + '.');
+  let core = '';
+  if (x[0] === x[1]) items.push('That is the starting number 1, whose address is empty.');
+  else {
+    const st = ceilSteps(x[0], x[1]);
+    if (!st){ $('aOut').innerHTML = '<p>The expansion is too long to show here.</p>'; return; }
+    const lines = st.map(s => '⌈' + rs(s.p, s.q) + '⌉ = ' + s.c + (s.next ? ', and 1/(' + s.c + ' − ' + rs(s.p, s.q) + ') = ' + rs(s.next[0], s.next[1]) : ', a whole number, so stop'));
+    const cs = st.map(s => s.c);
+    items.push('Round up and flip, starting from ' + rs(x[0], x[1]) + ':<br><span class="v">' + lines.join('<br>') + '</span>');
+    core = addrFromC(cs);
+    items.push('The list is c = (' + cs.join(', ') + '). Read it backwards, one T fewer in the first run: the address of ' + rs(x[0], x[1]) + ' is <b class="v">' + runs(core) + '</b>.');
+  }
+  const addr = core + ENDING[t];
+  if (t !== 'A') items.push('Add the ending ' + ENDING[t] + ': the address of ' + y + ' is <b class="v">' + (addr ? runs(addr) : 'empty') + '</b>.');
+  const pts = walk(addr), gen = addr.length + 1;
+  let ph = '<span class="path">' + pts.map(([a, b], i) => (i ? '<span class="mv">' + addr[i - 1] + '</span>' : '') + rs(a, b)).join(' ') + '</span>';
+  if (pts.length > 80) ph = addr.length + ' moves.';
+  items.push('Following the address from 1: ' + ph);
+  let tail = addr.length + (addr.length === 1 ? ' move' : ' moves') + ', so ' + y + ' is in g(' + gen + ').';
+  if (gen <= 24){
+    ensure(gen);
+    const v = K.seen.get(p + '/' + q), ok = v && v.gen === gen && addrOf(v) === addr;
+    tail += ok ? ' The list built in Step 1 agrees: it is number ' + (v.idx + 1) + ' of the ' + sOf(gen) + ' in g(' + gen + '), position ' + v.pos.toLocaleString('en-US') + ' overall.' : ' <span class="bad">The list built in Step 1 disagrees.</span>';
+  }
+  items.push(tail);
+  $('aOut').innerHTML = '<ol class="how">' + items.map(i => '<li>' + i + '</li>').join('') + '</ol>';
+}
+function setupFinder(){
+  $('aPresets').innerHTML = '<span class="muted" style="font-size:14px">try</span>' + PRESETS.map(s => '<button data-v="' + s + '">' + s.replace('-', MINUS) + '</button>').join('');
+  $('aPresets').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('aY').value = b.dataset.v; findAddress(); });
+  $('aGo').onclick = findAddress;
+  $('aY').addEventListener('keydown', e => { if (e.key === 'Enter') findAddress(); });
+}
+
+/* ---------- Step 4 panel ---------- */
+let cN = 7;
+function drawCount(){
+  ensure(17);
+  $('cN').textContent = cN;
+  const P = counts(cN - 1), Q = counts(cN), n = cN, pn = n - 1;
+  const plural = (k, t) => k + ' ' + t + (k === 1 ? '' : "'s");
+  let h = '<p>g(' + pn + ') has ' + plural(P.A, 'A') + ', ' + plural(P.B, 'B') + ', ' + plural(P.C, 'C') + ' and ' + plural(P.D, 'D') + '. Going to g(' + n + '):</p><ul>';
+  const the = (k, t) => k === 1 ? 'the one ' + t + ' makes ' : 'the ' + k + ' ' + t + "'s make ";
+  const nw = (k, t) => plural(k, 'new ' + t);
+  if (P.A) h += '<li>' + the(P.A, 'A') + nw(P.A, 'A') + ' and ' + nw(P.A, 'C') + ';</li>';
+  if (n === 4) h += '<li>the one B is 0, which makes nothing;</li>';
+  else if (P.B) h += '<li>' + the(P.B, 'B') + nw(P.B, 'A') + ' and ' + nw(P.B, 'D') + ';</li>';
+  if (P.C) h += '<li>' + the(P.C, 'C') + nw(P.C, 'B') + ';</li>';
+  if (P.D) h += '<li>' + (P.D === 1 ? 'the one D makes' : "the D's make") + ' nothing new.</li>';
+  h += '</ul>';
+  h += '<p>So g(' + n + ') has A = ' + P.A + ' + ' + (n === 4 ? 0 : P.B) + ' = ' + Q.A + ', B = ' + Q.B + ', C = ' + Q.C + ', D = ' + Q.D + ', in all s(' + n + ') = ' + sOf(n) + '.</p>';
+  $('cOut').innerHTML = h;
+  let rows = '';
+  for (let k = 1; k <= 16; k++){
+    const c = counts(k), d = aOf(k) - aOf(k - 1) - aOf(k - 3);
+    rows += '<tr class="' + (k === n || k === n - 1 ? 'hl' : '') + '"><td class="num">' + k + '</td><td class="num">' + c.A + '</td><td class="num">' + c.B + '</td><td class="num">' + c.C + '</td><td class="num">' + c.D + '</td><td class="num">' + sOf(k) + '</td><td class="num">' + aOf(k).toLocaleString('en-US') + '</td><td class="num' + (d ? '' : ' zero') + '">' + (k >= 4 ? d : '—') + '</td></tr>';
+  }
+  $('cBody').innerHTML = rows;
+}
+$('cDn').onclick = () => { cN = Math.max(2, cN - 1); drawCount(); };
+$('cUp').onclick = () => { cN = Math.min(16, cN + 1); drawCount(); };
+
+/* ---------- checks ---------- */
+function runChecks(N){
+  ensure(N + 1);
+  const out = [];
+  let moves = 0, bad = 0, nOld = 0;
+  for (let n = 1; n <= N; n++) for (const u of K.gens[n]) for (const e of u.out){
+    moves++;
+    if (e.kept !== !!e.rule && e.r) bad++;
+    if (!e.kept){ nOld++; if (!e.ok || (e.old && e.old.gen > u.gen)) bad++; }
+  }
+  let total = 0; for (let n = 1; n <= N; n++) total += sOf(n);
+  out.push([bad === 0, 'Step 2: all ' + moves.toLocaleString('en-US') + ' moves from g(1) to g(' + N + ') follow the type table. Each of the ' + nOld.toLocaleString('en-US') + ' moves that give an old number is Fact 1, Fact 2 or the 0 exception, and lands exactly where that case predicts.']);
+  let badA = 0; for (let n = 1; n <= N; n++) for (const v of K.gens[n]) if (addressOf(v.p, v.q) !== addrOf(v) || typeOf(v.p, v.q) !== v.type) badA++;
+  out.push([badA === 0, 'Step 3: for all ' + total.toLocaleString('en-US') + ' numbers, the type read off the value and the address from rounding up and flipping match the construction.']);
+  let found = 0, miss = 0; const H = 8;
+  for (let q = 1; q <= H; q++) for (let p = -H; p <= H; p++){ if (gcd(p, q) !== 1) continue; const a = addressOf(p, q); if (a.length + 1 > N) continue; found++; const v = K.seen.get(p + '/' + q); if (!v || v.gen !== a.length + 1) miss++; }
+  out.push([miss === 0, 'Step 3: every fraction p/q with −' + H + ' ≤ p ≤ ' + H + ' and 1 ≤ q ≤ ' + H + ' (' + found + ' of them) appears exactly once, in the generation its address predicts.']);
+  let badI = 0; for (let n = 1; n <= N; n++){ const v = K.gens[n][0]; if (v.p !== n || v.q !== 1 || (n <= BFILE.length && BFILE[n - 1] !== v.pos)) badI++; }
+  out.push([badI === 0, 'Step 1: the integer n is first in g(n) for n = 1 to ' + N + ', and its position a(n) matches the b-file b226136.txt.']);
+  const fails = []; for (let n = 4; n <= N; n++) if (aOf(n) !== aOf(n - 1) + aOf(n - 3)) fails.push(n);
+  out.push([fails.join() === '4,5,6', 'Step 4: a(n) = a(n−1) + a(n−3) fails only at n = ' + fails.join(', ') + ' and holds for 7 ≤ n ≤ ' + N + '.']);
+  let badG = 0; const c = []; const num = [0, 1, 1, 2, 2, 1, 1];
+  for (let n = 0; n <= N; n++){ c[n] = (num[n] || 0) + (n >= 1 ? c[n - 1] : 0) + (n >= 3 ? c[n - 3] : 0); if (n >= 1 && c[n] !== aOf(n)) badG++; }
+  out.push([badG === 0, 'Step 4: the coefficients of x(1 + x)(1 + x²)² / (1 − x − x³) are a(1) to a(' + N + ').']);
+  return {out, total, N};
+}
+function drawChecks(){
+  const R = runChecks(24);
+  $('kIntro').textContent = 'When it loads, this page builds g(1) to g(' + R.N + ') by the rule of Step 1, with exact fractions (' + R.total.toLocaleString('en-US') + ' numbers), and tests the claims above on every one of them:';
+  $('kList').innerHTML = R.out.map(([ok, t]) => '<li><span class="' + (ok ? 'ok' : 'bad') + '">' + (ok ? '✓' : '✗') + '</span><span>' + t + '</span></li>').join('');
+}
+
+drawBuild(); drawSA(); drawTree(); drawLine(); setupFinder(); findAddress(); drawCount();
+setTimeout(drawChecks, 50);
+window.__A226136_OK = true;
+})();
+</script>
+</body>
+</html>
